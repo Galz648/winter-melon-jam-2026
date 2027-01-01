@@ -1,0 +1,32 @@
+# RENAMING: "name" below sets the library filename (libgame.dylib / .so, game.dll).
+# If you change it, update every path in godot/game.gdextension. See README.md.
+
+[package]
+name = "game" # Part of the dynamic library name; must match the paths in godot/game.gdextension.
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"] # Compile this crate to a dynamic C library.
+
+[dependencies]
+# Pinned to 0.5.5: 0.5.6 fails to compile for wasm32 (RustVariant size assertion).
+# The wasm features are inert on native builds.
+godot = { version = "=0.5.5", features = ["experimental-wasm", "experimental-wasm-nothreads", "lazy-function-tables"] }
+
+# Web build profile (see build-web.sh). panic = "abort" avoids the
+# "__cpp_exception" LinkError in the browser; native release builds keep unwinding.
+[profile.web]
+inherits = "release"
+panic = "abort"
+
+# Git hooks: `cargo test` installs ../.cargo-husky/hooks/* into .git/hooks (once per clone).
+[dev-dependencies.cargo-husky]
+version = "1"
+default-features = false
+features = ["user-hooks"]
+
+# gdext 0.5.5's #[derive(GodotClass)] expands to `base: base`, which clippy flags
+# on every class. Remove this once gdext is unpinned and the warning is gone.
+[lints.clippy]
+redundant_field_names = "allow"

@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[node name="Main" type="Main" node_paths=PackedStringArray("label")]
+label = NodePath("Label")
+greeting = "Hello from Rust"
+
+[node name="Label" type="Label" parent="."]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 256.0
+offset_bottom = 48.0
+text = "Rust library not loaded"

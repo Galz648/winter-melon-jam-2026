@@ -1,0 +1,50 @@
+# Build the web export and deploy it to GitHub Pages on every pushed tag v*.
+# Enable once: Settings > Pages > Source: GitHub Actions.
+name: web
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.2
+      EMSDK_DIR: ${{ github.workspace }}/emsdk
+      LIBCLANG_PATH: /usr/lib/llvm-18/lib
+      LLVM_PATH: /usr/lib/llvm-18
+      GODOT: ${{ github.workspace }}/godot-bin/Godot_v4.7.2-stable_linux.x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+        with: { targets: wasm32-unknown-emscripten, components: rust-src }
+      # Native library: the headless editor loads it during import/export. Last toolchain becomes default.
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: rust }
+      - name: emsdk 4.0.11
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk "$EMSDK_DIR"
+          "$EMSDK_DIR/emsdk" install 4.0.11 && "$EMSDK_DIR/emsdk" activate 4.0.11
+      - name: Godot and web templates
+        run: |
+          B=https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable
+          mkdir -p godot-bin && cd godot-bin
+          curl -fsSLO $B/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip && unzip -q Godot_v*_linux.x86_64.zip
+          curl -fsSLO $B/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          T=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$T" && unzip -q -j Godot_v*_export_templates.tpz 'templates/web_dlink_nothreads_*' 'templates/version.txt' -d "$T"
+      # Headless Godot aborts on exit here (code 134) even after a finished import;
+      # build-web.sh ignores Godot's exit codes and checks the exported files instead.
+      - run: ./build-web.sh
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: out/web }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,12 @@
+# Rust
+/rust/target/
+
+# Godot
+/godot/.godot/
+/godot/*.wasm
+
+# Web export output
+/out/
+
+# macOS
+.DS_Store

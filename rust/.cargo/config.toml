@@ -1,0 +1,12 @@
+# Flags for the web build only (target wasm32-unknown-emscripten). Native builds ignore this.
+[target.wasm32-unknown-emscripten]
+rustflags = [
+    "-C", "link-args=-sSIDE_MODULE=2",
+    "-Zlink-native-libraries=no",
+    "-Cllvm-args=-enable-emscripten-cxx-exceptions=0",
+    "-Zdefault-visibility=hidden",
+]
+
+# `cargo docs`: build and open the godot-rust API docs (pinned version, offline).
+[alias]
+docs = "doc -p godot --no-deps --open"

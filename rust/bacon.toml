@@ -1,0 +1,9 @@
+# Every save rebuilds the library Godot loads.
+default_job = "build"
+
+[jobs.build]
+command = ["cargo", "build", "--color", "always"]
+need_stdout = false
+
+[keybindings]
+b = "job:build"
