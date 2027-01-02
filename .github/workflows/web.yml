@@ -1,12 +1,15 @@
 # Build the web export and deploy it to GitHub Pages on every pushed tag v*.
 # Enable once: Settings > Pages > Source: GitHub Actions.
+# Every build is kept on the gh-pages branch under its own folder (/v0.1.0/, ...).
+# The site root redirects to the newest v* folder; /versions.html lists them all.
 name: web
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
-permissions: { contents: read, pages: write, id-token: write }
-concurrency: { group: pages, cancel-in-progress: true }
+permissions: { contents: write, pages: write, id-token: write }
+# Not cancelled: two runs at once would race on the gh-pages push.
+concurrency: { group: pages, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -39,8 +42,34 @@ jobs:
       # Headless Godot aborts on exit here (code 134) even after a finished import;
       # build-web.sh ignores Godot's exit codes and checks the exported files instead.
       - run: ./build-web.sh
+      # Add this build to the builds already on gh-pages, then publish all of them.
+      # A run from a branch (workflow_dispatch on main) lands in /main/.
+      - name: Add build to gh-pages
+        env: { VERSION: "${{ github.ref_name }}" }
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin gh-pages; then
+            git worktree add -B gh-pages site FETCH_HEAD
+          else
+            git worktree add --orphan -b gh-pages site
+          fi
+          rm -rf "site/$VERSION" && mkdir -p "site/$VERSION" && cp -r out/web/. "site/$VERSION/"
+          cd site
+          latest=$(ls -d v*/ 2>/dev/null | tr -d / | sort -V | tail -1 || true)
+          if [ -n "$latest" ]; then
+            printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=%s/"><a href="%s/">%s</a>\n' "$latest" "$latest" "$latest" > index.html
+          fi
+          {
+            echo '<!DOCTYPE html><meta charset="utf-8"><title>Versions</title><h1>Versions</h1><ul>'
+            for d in $(ls -d */ | tr -d / | sort -rV); do echo "<li><a href=\"$d/\">$d</a></li>"; done
+            echo '</ul>'
+          } > versions.html
+          git add -A
+          git diff --cached --quiet || git commit -m "Deploy $VERSION"
+          git push origin gh-pages
       - uses: actions/upload-pages-artifact@v3
-        with: { path: out/web }
+        with: { path: site }
   deploy:
     needs: build
     runs-on: ubuntu-latest
