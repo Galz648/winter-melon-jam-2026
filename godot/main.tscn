@@ -1,12 +1,38 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dtuqtwv824au6"]
 
-[node name="Main" type="Main" node_paths=PackedStringArray("label")]
-label = NodePath("Label")
-greeting = "Hello from Rust"
+[ext_resource type="PackedScene" uid="uid://vgvvnnxipfqy" path="res://adventure.tscn" id="1_ig7tw"]
 
-[node name="Label" type="Label" parent="."]
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 256.0
-offset_bottom = 48.0
-text = "Rust library not loaded"
+[node name="Main" type="Main" unique_id=492294205 node_paths=PackedStringArray("menu")]
+menu = NodePath("Menu")
+game_scene = ExtResource("1_ig7tw")
+
+[node name="Menu" type="Menu" parent="." unique_id=1338635307 node_paths=PackedStringArray("start_button", "exit_button")]
+start_button = NodePath("VBoxContainer/Start")
+exit_button = NodePath("VBoxContainer/Exit")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Menu" unique_id=146640972]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -35.5
+offset_top = -35.5
+offset_right = 35.5
+offset_bottom = 35.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Start" type="Button" parent="Menu/VBoxContainer" unique_id=528434410]
+layout_mode = 2
+text = "Start"
+
+[node name="Exit" type="Button" parent="Menu/VBoxContainer" unique_id=531098103]
+layout_mode = 2
+text = "Exit"

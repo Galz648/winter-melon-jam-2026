@@ -1,25 +1,40 @@
-// The root node of main.tscn. Replace it with your game.
-use godot::classes::{INode2D, Label, Node2D};
+use crate::game::Game;
+use crate::menu::Menu;
 use godot::prelude::*;
-
 #[derive(GodotClass)]
-#[class(init, base = Node2D)]
-pub struct Main {
-    /// Set in the Inspector: shows how an exported node link works.
+#[class(init, base=Node)]
+struct Main {
+    base: Base<Node>,
     #[export]
-    label: Option<Gd<Label>>,
-    /// Set in the Inspector: shows how an exported value works.
+    menu: OnEditor<Gd<Menu>>,
+
     #[export]
-    greeting: GString,
-    base: Base<Node2D>,
+    game_scene: OnEditor<Gd<PackedScene>>,
 }
 
 #[godot_api]
-impl INode2D for Main {
+impl INode for Main {
     fn ready(&mut self) {
-        godot_print!("Main ready");
-        if let Some(label) = self.label.as_mut() {
-            label.set_text(&self.greeting);
-        }
+        godot_print!("main scene");
+        self.menu
+            .signals()
+            .start_game()
+            .connect_other(&self.to_gd(), Self::start_game);
+    }
+}
+
+impl Main {
+    fn start_game(&mut self) {
+        godot_print!("Game Started");
+
+        self.menu.hide();
+        let game = self.game_scene.instantiate_as::<Game>();
+        self.base_mut().add_child(&game);
+        // self.base()
+        //     .get_tree()
+        //     .change_scene_to_packed(&*self.game_scene); // something with deref-ing
+        // the asEditor<>
+        //
+        // .change_scene_to_packed(&self.game_scene.clone());
     }
 }

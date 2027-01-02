@@ -1,0 +1,94 @@
+[gd_scene format=3 uid="uid://vgvvnnxipfqy"]
+
+[ext_resource type="Texture2D" uid="uid://b18nnkflfrs1f" path="res://assets/NIlaBackground.png" id="1_16k0q"]
+[ext_resource type="Texture2D" uid="uid://da86u1ftk727i" path="res://assets/NilaTextBox.png" id="2_1rxox"]
+[ext_resource type="PackedScene" uid="uid://js7q5uf824h5" path="res://hoverable.tscn" id="2_hj78w"]
+[ext_resource type="Texture2D" uid="uid://bhfypqy41h2sq" path="res://assets/NilaCastle.png" id="2_irev3"]
+[ext_resource type="Texture2D" uid="uid://ctxjwf6iv6vrr" path="res://assets/NilaRocks.png" id="5_6127t"]
+[ext_resource type="Texture2D" uid="uid://dt0i4pui1pl2o" path="res://assets/NilaInventory.png" id="6_6127t"]
+[ext_resource type="Texture2D" uid="uid://cqf6m7x2wsafl" path="res://assets/NilaCursor.png" id="7_hj78w"]
+[ext_resource type="Texture2D" uid="uid://bgduo8dcrxdk6" path="res://assets/NilaOpenHand.png" id="8_cqgsi"]
+[ext_resource type="Texture2D" uid="uid://dyxgtutb05gfo" path="res://assets/NilaClosedHand.png" id="9_qa0mo"]
+[ext_resource type="Texture2D" uid="uid://ckeeb7nrx3k3u" path="res://assets/NilaInspect.png" id="10_4pu3b"]
+
+[node name="Game" type="Game" unique_id=1413435428 node_paths=PackedStringArray("grass", "castle", "rocks", "panel")]
+grass = NodePath("")
+castle = NodePath("CanvasLayer/Castle")
+rocks = NodePath("CanvasLayer/Rocks")
+panel = NodePath("CanvasLayer/NilaTextBox/Label")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=582403750]
+follow_viewport_enabled = true
+
+[node name="TextureRect" type="TextureRect" parent="CanvasLayer" unique_id=80160798]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_16k0q")
+stretch_mode = 4
+
+[node name="Grass" parent="CanvasLayer" unique_id=1119181241 instance=ExtResource("2_hj78w")]
+position = Vector2(400, 500)
+
+[node name="Castle" type="Hoverable" parent="CanvasLayer" unique_id=101500559 node_paths=PackedStringArray("outline")]
+outline = NodePath("CollisionPolygon2D/Line2D")
+description = "Castle"
+position = Vector2(800, 400)
+
+[node name="NilaCastle" type="Sprite2D" parent="CanvasLayer/Castle" unique_id=742548449]
+position = Vector2(-88, -136)
+scale = Vector2(4.3409815, 4.505682)
+texture = ExtResource("2_irev3")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="CanvasLayer/Castle" unique_id=1199211234]
+position = Vector2(-88.00004, -152)
+scale = Vector2(4.4287972, 4.8295455)
+polygon = PackedVector2Array(-27.5, -43.8, -28.3, -44, -33.5, -44, -33.5, -43.3, -35.5, -36.1, -35.5, -27.4, -38, -24, -39.5, -24, -39.5, 42.1, -35.1, 44, -19.1, 44, -12.5, 37.4, -12.5, 36.6, -8.5, 34.6, -8.5, 33.9, 14.599998, 32, 30.5, 32, 30.5, 31, 38.1, 31, 39.1, 29, 39.5, 1.4000015, 37.199997, -4, 36.5, -4, 36.5, -7, 35.4, -7, 34.5, -12.200001, 34.5, -19.1, 31.5, -31.2, 31.5, -36.6, 29.5, -37.6, 29.5, -38.7, 28.300003, -39.2, 26.099998, -37, 24.699997, -37, 22.599998, -25, 19.869965, -26.503529, 14.450882, -43.068233, 10.838165, -43.068233, 4.700001, -26, -10.9, -26, -12.5, -29.2, -12.5, -31.6, -14.5, -32.6, -14.5, -33.6, -15.6, -34.2, -19.5, -31.5, -19.5, -30.3, -23.4, -31, -25.7, -31, -27.5, -39.2)
+
+[node name="Line2D" type="Line2D" parent="CanvasLayer/Castle/CollisionPolygon2D" unique_id=264348437]
+points = PackedVector2Array(-27.5, -43.8, -28.3, -44, -33.5, -44, -33.5, -43.3, -35.5, -36.1, -35.5, -27.4, -38, -24, -39.5, -24, -39.5, 42.1, -35.1, 44, -19.1, 44, -12.5, 37.4, -12.5, 36.6, -8.5, 34.6, -8.5, 33.9, 14.599998, 32, 30.5, 32, 30.5, 31, 38.1, 31, 39.1, 29, 39.5, 1.4000015, 37.199997, -4, 36.5, -4, 36.5, -7, 35.4, -7, 34.5, -12.200001, 34.5, -19.1, 31.5, -31.2, 31.5, -36.6, 29.5, -37.6, 29.5, -38.7, 28.300003, -39.2, 26.099998, -37, 24.699997, -37, 22.599998, -25, 19.869965, -26.503529, 14.450882, -43.068233, 10.838165, -43.068233, 4.700001, -26, -10.9, -26, -12.5, -29.2, -12.5, -31.6, -14.5, -32.6, -14.5, -33.6, -15.6, -34.2, -19.5, -31.5, -19.5, -30.3, -23.4, -31, -25.7, -31, -27.5, -39.2)
+closed = true
+width = 2.0
+
+[node name="NilaTextBox" type="Sprite2D" parent="CanvasLayer" unique_id=1759976846]
+position = Vector2(476, 622.75)
+scale = Vector2(4.327273, 4.1363616)
+texture = ExtResource("2_1rxox")
+
+[node name="Label" type="Label" parent="CanvasLayer/NilaTextBox" unique_id=72582884]
+offset_left = -106.40653
+offset_top = -4.7072163
+offset_right = -85.40653
+offset_bottom = 4.2927837
+theme_override_font_sizes/font_size = 6
+
+[node name="Rocks" type="Hoverable" parent="CanvasLayer" unique_id=334459782 node_paths=PackedStringArray("outline")]
+outline = NodePath("CollisionPolygon2D/Line2D")
+description = "Rocks"
+
+[node name="Sprite2D" type="Sprite2D" parent="CanvasLayer/Rocks" unique_id=1934676630]
+position = Vector2(868, 469.5)
+scale = Vector2(4.1818185, 4.3275857)
+texture = ExtResource("5_6127t")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="CanvasLayer/Rocks" unique_id=1262381532]
+position = Vector2(868, 469.5)
+scale = Vector2(4.1818185, 4.3275857)
+polygon = PackedVector2Array(22, -29, 1, -29, 1, -28.4, -2, -24.3, -6.2, -23, -10.3, -23, -21.3, -17, -22, -17, -22, 4.5, -19.7, 10, -18.8, 10, -17.8, 15, -17, 15, -17, 29, 22, 29)
+
+[node name="Line2D" type="Line2D" parent="CanvasLayer/Rocks/CollisionPolygon2D" unique_id=79348879]
+points = PackedVector2Array(22, -29, 1, -29, 1, -28.4, -2, -24.3, -6.2, -23, -10.3, -23, -21.3, -17, -22, -17, -22, 4.5, -19.7, 10, -18.8, 10, -17.8, 15, -17, 15, -17, 29, 22, 29)
+width = 1.0
+
+[node name="NilaInventory" type="Sprite2D" parent="CanvasLayer" unique_id=340155038]
+position = Vector2(108.24999, 487.99997)
+scale = Vector2(3.5916667, 3.5833335)
+texture = ExtResource("6_6127t")
+
+[node name="Cursor" type="Cursor" parent="." unique_id=1325884112]
+open = ExtResource("8_cqgsi")
+closed = ExtResource("9_qa0mo")
+cursor = ExtResource("7_hj78w")
+inspector = ExtResource("10_4pu3b")
